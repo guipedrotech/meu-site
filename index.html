@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário de Eventos</title>
+    <!-- Bootstrap para layout e abas -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FullCalendar para o calendário -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <style>
+        .fc-event { cursor: pointer; }
+        .progress-bar { height: 20px; }
+        .funcionario-daniel { background-color: #ddf30d !important; }
+        .funcionario-francisco { background-color: #28a745 !important; }
+        .funcionario-vitor { background-color: #dc3545 !important; }
+        .funcionario-jackson { background-color: #ffc107 !important; }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h1>Calendário de Eventos</h1>
+        
+        <!-- Filtros -->
+        <div class="mb-3">
+            <label for="tipoFiltro">Filtrar por Tipo:</label>
+            <select id="tipoFiltro" class="form-select">
+                <option value="">Todos</option>
+                <option value="pedido">Pedido</option>
+                <option value="técnica">Técnica</option>
+                <option value="visita">Visita</option>
+                <option value="garantia">Garantia</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <label for="funcionarioFiltro">Filtrar por Funcionário:</label>
+            <select id="funcionarioFiltro" class="form-select">
+                <option value="">Todos</option>
+                <option value="Daniel">Daniel</option>
+                <option value="Francisco">Francisco</option>
+                <option value="Vitor">Vitor</option>
+                <option value="Jackson">Jackson</option>
+            </select>
+        </div>
+        
+        <!-- Abas -->
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="calendario-tab" data-bs-toggle="tab" data-bs-target="#calendario" type="button" role="tab">Calendário</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="lista-tab" data-bs-toggle="tab" data-bs-target="#lista" type="button" role="tab">Lista</button>
+            </li>
+        </ul>
+        <div class="tab-content" id="myTabContent">
+            <!-- Aba Calendário -->
+            <div class="tab-pane fade show active" id="calendario" role="tabpanel">
+                <div id="calendar"></div>
+            </div>
+            <!-- Aba Lista -->
+            <div class="tab-pane fade" id="lista" role="tabpanel">
+                <h3>Iniciado (Status 10% a 90%)</h3>
+                <ul id="listaIniciado" class="list-group"></ul>
+                <h3 class="mt-4">Aguardado (Status 0%)</h3>
+                <ul id="listaAguardado" class="list-group"></ul>
+                <h3 class="mt-4">Finalizado (Status 100%)</h3>
+                <ul id="listaFinalizado" class="list-group"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para adicionar/editar evento -->
+    <div class="modal fade" id="eventModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar/Editar Evento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="eventForm">
+                        <div class="mb-3">
+                            <label for="cliente">Cliente:</label>
+                            <input type="text" id="cliente" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="dataInicio">Data Início:</label>
+                            <input type="datetime-local" id="dataInicio" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="dataFim">Data Finalização:</label>
+                            <input type="datetime-local" id="dataFim" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ambiente">Ambiente:</label>
+                            <input type="text" id="ambiente" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label for="tipo">Tipo:</label>
+                            <select id="tipo" class="form-select" required>
+                                <option value="pedido">Pedido</option>
+                                <option value="técnica">Técnica</option>
+                                <option value="visita">Visita</option>
+                                <option value="garantia">Garantia</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="funcionario">Funcionário:</label>
+                            <select id="funcionario" class="form-select" required>
+                                <option value="Daniel">Daniel</option>
+                                <option value="Francisco">Francisco</option>
+                                <option value="Vitor">Vitor</option>
+                                <option value="Jackson">Jackson</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="status">Status (%):</label>
+                            <select id="status" class="form-select">
+                                <option value="0">0%</option>
+                                <option value="10">10%</option>
+                                <option value="20">20%</option>
+                                <option value="30">30%</option>
+                                <option value="40">40%</option>
+                                <option value="50">50%</option>
+                                <option value="60">60%</option>
+                                <option value="70">70%</option>
+                                <option value="80">80%</option>
+                                <option value="90">90%</option>
+                                <option value="100">100%</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="observacao">Observação:</label>
+                            <textarea id="observacao" class="form-control"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="saveEvent">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarEl = document.getElementById('calendar');
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'pt-br',
+                events: [], // Eventos serão armazenados aqui
+                dateClick: function(info) {
+                    openModal(null, info.dateStr);
+                },
+                eventClick: function(info) {
+                    openModal(info.event);
+                },
+                eventDidMount: function(info) {
+                    // Aplicar cor do funcionário
+                    const func = info.event.extendedProps.funcionario;
+                    info.el.classList.add(`funcionario-${func.toLowerCase()}`);
+                }
+            });
+            calendar.render();
+
+            let currentEvent = null;
+            let finalizados = []; // Array para eventos finalizados
+
+            function openModal(event, dateStr) {
+                currentEvent = event;
+                if (event) {
+                    document.getElementById('cliente').value = event.extendedProps.cliente;
+                    document.getElementById('dataInicio').value = event.start.toISOString().slice(0, 16);
+                    document.getElementById('dataFim').value = event.end ? event.end.toISOString().slice(0, 16) : '';
+                    document.getElementById('ambiente').value = event.extendedProps.ambiente;
+                    document.getElementById('tipo').value = event.extendedProps.tipo;
+                    document.getElementById('funcionario').value = event.extendedProps.funcionario;
+                    document.getElementById('status').value = event.extendedProps.status;
+                    document.getElementById('observacao').value = event.extendedProps.observacao;
+                } else {
+                    document.getElementById('cliente').value = '';
+                    document.getElementById('dataInicio').value = dateStr + 'T00:00';
+                    document.getElementById('dataFim').value = '';
+                    document.getElementById('ambiente').value = '';
+                    document.getElementById('tipo').value = 'pedido';
+                    document.getElementById('funcionario').value = 'Daniel';
+                    document.getElementById('status').value = '0';
+                    document.getElementById('observacao').value = '';
+                }
+                new bootstrap.Modal(document.getElementById('eventModal')).show();
+            }
+
+            document.getElementById('saveEvent').addEventListener('click', function() {
+                const cliente = document.getElementById('cliente').value;
+                const start = document.getElementById('dataInicio').value;
+                const end = document.getElementById('dataFim').value;
+                const ambiente = document.getElementById('ambiente').value;
+                const tipo = document.getElementById('tipo').value;
+                const funcionario = document.getElementById('funcionario').value;
+                const status = document.getElementById('status').value;
+                const observacao = document.getElementById('observacao').value;
+
+                const eventData = { cliente, start, end, ambiente, tipo, funcionario, status, observacao, title: `${cliente} - ${tipo}` };
+
+                if (status === '100') {
+                    // Mover para finalizados
+                    if (currentEvent) {
+                        currentEvent.remove();
+                    }
+                    finalizados.push(eventData);
+                } else {
+                    if (currentEvent) {
+                        currentEvent.setProp('title', `${cliente} - ${tipo}`);
+                        currentEvent.setStart(start);
+                        currentEvent.setEnd(end);
+                        currentEvent.setExtendedProp('cliente', cliente);
+                        currentEvent.setExtendedProp('ambiente', ambiente);
+                        currentEvent.setExtendedProp('tipo', tipo);
+                        currentEvent.setExtendedProp('funcionario', funcionario);
+                        currentEvent.setExtendedProp('status', status);
+                        currentEvent.setExtendedProp('observacao', observacao);
+                    } else {
+                        calendar.addEvent({
+                            title: `${cliente} - ${tipo}`,
+                            start: start,
+                            end: end,
+                            extendedProps: { cliente, ambiente, tipo, funcionario, status, observacao }
+                        });
+                    }
+                }
+                bootstrap.Modal.getInstance(document.getElementById('eventModal')).hide();
+                updateLista();
+            });
+
+            // Filtros
+            document.getElementById('tipoFiltro').addEventListener('change', filterEvents);
+            document.getElementById('funcionarioFiltro').addEventListener('change', filterEvents);
+
+            function filterEvents() {
+                const tipo = document.getElementById('tipoFiltro').value;
+                const func = document.getElementById('funcionarioFiltro').value;
+                calendar.getEvents().forEach(event => {
+                    const show = (!tipo || event.extendedProps.tipo === tipo) && (!func || event.extendedProps.funcionario === func);
+                    event.setProp('display', show ? 'auto' : 'none');
+                });
+            }
+
+            function updateLista() {
+                const listaIniciado = document.getElementById('listaIniciado');
+                const listaAgendado = document.getElementById('listaAguardado');
+                const listaFinalizado = document.getElementById('listaFinalizado');
+                listaIniciado.innerHTML = '';
+                listaAguardado.innerHTML = '';
+                listaFinalizado.innerHTML = '';
+
+                // Eventos no calendário
+                calendar.getEvents().forEach(event => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    li.innerHTML = `
+                        <strong>${event.title}</strong><br>
+                        Cliente: ${event.extendedProps.cliente}<br>
+                        Ambiente: ${event.extendedProps.ambiente}<br>
+                        Funcionário: ${event.extendedProps.funcionario}<br>
+                        Status: <div class="progress"><div class="progress-bar" style="width: ${event.extendedProps.status}%">${event.extendedProps.status}%</div></div>
+                        Observação: ${event.extendedProps.observacao}
+                    `;
+                    const status = parseInt(event.extendedProps.status);
+                    if (status >= 10 && status <= 90) {
+                        listaIniciado.appendChild(li);
+                    } else if (status === 0) {
+                        listaAguardado.appendChild(li);
+                    }
+                });
+
+                // Eventos finalizados
+                finalizados.forEach(event => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    li.innerHTML = `
+                        <strong>${event.title}</strong><br>
+                        Cliente: ${event.cliente}<br>
+                        Ambiente: ${event.ambiente}<br>
+                        Funcionário: ${event.funcionario}<br>
+                        Status: <div class="progress"><div class="progress-bar bg-success" style="width: 100%">100%</div></div>
+                        Observação: ${event.observacao}
+                    `;
+                    listaFinalizado.appendChild(li);
+                });
+            }
+
+            updateLista(); // Inicializar lista
+        });
+    </script>
+</body>
+</html>
